@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Items API</title>
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 30px;
+      background: #f4f4f4;
+    }
+
+    .container {
+      max-width: 700px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    input, button, textarea {
+      padding: 10px;
+      font-size: 16px;
+      margin-top: 10px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .item-card {
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 12px;
+      margin-top: 12px;
+      background: #fafafa;
+    }
+
+    .item-card strong {
+      display: inline-block;
+      width: 100px;
+    }
+
+    .error {
+      color: #c00;
+      margin-top: 15px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Items API</h1>
+    <p>Este front-end consume la API local items usando Axios.</p>
+
+    <h2>Crear nuevo item</h2>
+    <input id="name" placeholder="Nombre" />
+    <textarea id="description" placeholder="Descripción"></textarea>
+    <input id="price" type="number" placeholder="Precio" />
+    <button onclick="createItem()">Crear item</button>
+    <div id="formError" class="error"></div>
+
+    <h2>Lista de items</h2>
+    <button onclick="loadItems()">Refrescar lista</button>
+    <div id="items"></div>
+  </div>
+
+  <script>
+    async function loadItems() {
+      const itemsDiv = document.getElementById("items");
+      itemsDiv.innerHTML = "Cargando...";
+
+      try {
+        const response = await axios.get("/items");
+        const items = response.data;
+
+        if (!items.length) {
+          itemsDiv.innerHTML = "No hay items disponibles.";
+          return;
+        }
+
+        itemsDiv.innerHTML = items.map(item => `
+          <div class="item-card">
+            <p><strong>ID:</strong> ${item.id}</p>
+            <p><strong>Nombre:</strong> ${item.name}</p>
+            <p><strong>Descripción:</strong> ${item.description}</p>
+            <p><strong>Precio:</strong> $${item.price}</p>
+          </div>
+        `).join("");
+      } catch (error) {
+        itemsDiv.innerHTML = "Error al cargar los items.";
+      }
+    }
+
+    async function createItem() {
+      const name = document.getElementById("name").value.trim();
+      const description = document.getElementById("description").value.trim();
+      const price = Number(document.getElementById("price").value);
+      const formError = document.getElementById("formError");
+
+      formError.innerHTML = "";
+
+      if (!name || !description || !price) {
+        formError.innerHTML = "Completa todos los campos para crear el item.";
+        return;
+      }
+
+      try {
+        await axios.post("/items", { name, description, price });
+        document.getElementById("name").value = "";
+        document.getElementById("description").value = "";
+        document.getElementById("price").value = "";
+        loadItems();
+      } catch (error) {
+        formError.innerHTML = "No se pudo crear el item.";
+      }
+    }
+
+    loadItems();
+  </script>
+</body>
+</html>

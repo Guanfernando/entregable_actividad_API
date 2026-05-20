@@ -1,0 +1,24 @@
+{
+  "name": "entregable-buenas-practicas",
+  "version": "1.0.0",
+  "description": "Proyecto de ejemplo con API CRUD en Node.js y cliente Axios separado.",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "client": "node client.js",
+    "dev": "cross-env NODE_OPTIONS=--no-deprecation npx concurrently \"npm:start\" \"npx wait-on http://localhost:3000 && npm run client\""
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "axios": "^1.16.1",
+    "express": "^5.2.1"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.0",
+    "cross-env": "^10.1.0",
+    "wait-on": "^7.0.0"
+  }
+}
